@@ -73,7 +73,7 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
           </View>
 
           <Text style={styles.description}>
-            Ingresa la dirección IP o dominio donde se está ejecutando el backend (Node.js/Express):
+            Ingresa la URL base del backend. Por defecto usa el servidor en Netlify:
           </Text>
 
           <TextInput
@@ -83,7 +83,7 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
               setUrl(text);
               setTestResult(null);
             }}
-            placeholder="http://192.168.1.50:3000/api"
+            placeholder="https://cabanasguanaquero.netlify.app/api"
             placeholderTextColor={THEME.colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -93,9 +93,9 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
           <View style={styles.presetContainer}>
             <TouchableOpacity
               style={styles.presetBtn}
-              onPress={() => setUrl('http://10.0.2.2:3000/api')}
+              onPress={() => setUrl('https://cabanasguanaquero.netlify.app/api')}
             >
-              <Text style={styles.presetText}>Emulador (10.0.2.2)</Text>
+              <Text style={styles.presetText}>Netlify (producción)</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.presetBtn}

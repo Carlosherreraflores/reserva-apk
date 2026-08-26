@@ -24,6 +24,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
+      'ngrok-skip-browser-warning': 'true',
     },
     ...options,
   });
@@ -46,10 +47,15 @@ export const ApiService = {
   async testConnection(customUrl?: string): Promise<{ ok: boolean; message?: string }> {
     try {
       let baseUrl = customUrl || (await getServerUrl());
-      if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+      // Normalize: strip trailing slash, ensure ends with /api
+      baseUrl = baseUrl.trim().replace(/\/+$/, '');
       if (!baseUrl.endsWith('/api')) baseUrl = `${baseUrl}/api`;
 
-      const res = await fetchWithTimeout(`${baseUrl}/cabanas`, {}, 5000);
+      const res = await fetchWithTimeout(
+        `${baseUrl}/cabanas`,
+        { headers: { 'ngrok-skip-browser-warning': 'true' } },
+        5000
+      );
       if (res.ok) {
         return { ok: true };
       }
