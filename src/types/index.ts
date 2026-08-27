@@ -9,7 +9,7 @@ export interface Cabin {
 export type ReservationStatus = 'pendiente' | 'confirmada' | 'cancelada' | 'completada';
 
 export interface Reservation {
-  id: number;
+  id: string;
   cabinId: number;
   checkIn: string;   // 'YYYY-MM-DD'
   checkOut: string;  // 'YYYY-MM-DD'

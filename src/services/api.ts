@@ -101,7 +101,7 @@ export const ApiService = {
     const query = estado ? `?estado=${estado}` : '?estado=todas';
     const list = await request<any[]>(`/reservas${query}`);
     return list.map((item) => ({
-      id: Number(item.id),
+      id: String(item.id),
       cabinId: Number(item.cabinId || item.cabana_id),
       checkIn: item.checkIn || item.check_in,
       checkOut: item.checkOut || item.check_out,
@@ -124,7 +124,7 @@ export const ApiService = {
     return request<NotificationItem[]>('/notificaciones');
   },
 
-  async confirmReservation(id: number, confirmadaPor: string = 'App Android'): Promise<Reservation> {
+  async confirmReservation(id: string, confirmadaPor: string = 'App Android'): Promise<Reservation> {
     return request<Reservation>(`/reservas/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({
@@ -134,7 +134,7 @@ export const ApiService = {
     });
   },
 
-  async cancelReservation(id: number): Promise<void> {
+  async cancelReservation(id: string): Promise<void> {
     await request(`/reservas/${id}`, {
       method: 'DELETE',
     });
