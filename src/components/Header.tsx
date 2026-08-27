@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { ServerConfigModal } from './ServerConfigModal';
@@ -14,18 +14,21 @@ export function Header({ connected, onRefreshNeeded, onLogout }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleLogout = () => {
-    Alert.alert(
-      'Cerrar sesión',
-      '¿Estás seguro que deseas salir?',
-      [
-        { text: 'Cancelar', style: 'cancel' },
-        {
-          text: 'Salir',
-          style: 'destructive',
-          onPress: () => onLogout?.(),
-        },
-      ]
-    );
+    if (Platform.OS === 'web') {
+      // Alert.alert no funciona en web — usar confirm nativo del browser
+      if (window.confirm('¿Estás seguro que deseas cerrar sesión?')) {
+        onLogout?.();
+      }
+    } else {
+      Alert.alert(
+        'Cerrar sesión',
+        '¿Estás seguro que deseas salir?',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Salir', style: 'destructive', onPress: () => onLogout?.() },
+        ]
+      );
+    }
   };
 
   return (
