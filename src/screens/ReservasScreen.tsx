@@ -9,11 +9,14 @@ import {
   RefreshControl,
   ActivityIndicator,
   ScrollView,
+  Alert,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Reservation } from '../types';
 import { THEME } from '../constants/theme';
 import { ReservationCard } from '../components/ReservationCard';
+import { ApiService } from '../services/api';
 
 interface Props {
   reservations: Reservation[];
@@ -32,12 +35,10 @@ export function ReservasScreen({
 }: Props) {
   const [filter, setFilter] = useState<FilterType>('todas');
   const [search, setSearch] = useState('');
+  const [cancelling, setCancelling] = useState<string | null>(null);
 
   const filteredList = reservations.filter((r) => {
-    // Status filter
     if (filter !== 'todas' && r.estado !== filter) return false;
-
-    // Search query
     if (search.trim()) {
       const q = search.toLowerCase();
       const nameMatch = r.guestName.toLowerCase().includes(q);
@@ -45,9 +46,37 @@ export function ReservasScreen({
       const cabinMatch = r.cabinName.toLowerCase().includes(q);
       if (!nameMatch && !phoneMatch && !cabinMatch) return false;
     }
-
     return true;
   });
+
+  const handleCancelReservation = (res: Reservation) => {
+    const doCancel = async () => {
+      setCancelling(res.id);
+      try {
+        await ApiService.cancelReservation(res.id);
+        onRefresh();
+      } catch (err: any) {
+        Alert.alert('Error', err.message || 'No se pudo cancelar la reserva');
+      } finally {
+        setCancelling(null);
+      }
+    };
+
+    if (Platform.OS === 'web') {
+      if (window.confirm(`¿Cancelar la reserva de ${res.guestName} en ${res.cabinName}?`)) {
+        doCancel();
+      }
+    } else {
+      Alert.alert(
+        'Cancelar reserva',
+        `¿Estás seguro que deseas cancelar la reserva de ${res.guestName} en ${res.cabinName}?`,
+        [
+          { text: 'No', style: 'cancel' },
+          { text: 'Sí, cancelar', style: 'destructive', onPress: doCancel },
+        ]
+      );
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -112,6 +141,7 @@ export function ReservasScreen({
             <ReservationCard
               reservation={item}
               onPress={onSelectReservation}
+              onCancelReservation={cancelling === item.id ? undefined : handleCancelReservation}
             />
           )}
           contentContainerStyle={styles.listContent}

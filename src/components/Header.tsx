@@ -1,21 +1,15 @@
-import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
-import { ServerConfigModal } from './ServerConfigModal';
 
 interface Props {
   connected: boolean;
-  onRefreshNeeded?: () => void;
   onLogout?: () => void;
 }
 
-export function Header({ connected, onRefreshNeeded, onLogout }: Props) {
-  const [modalVisible, setModalVisible] = useState(false);
-
+export function Header({ connected, onLogout }: Props) {
   const handleLogout = () => {
     if (Platform.OS === 'web') {
-      // Alert.alert no funciona en web — usar confirm nativo del browser
       if (window.confirm('¿Estás seguro que deseas cerrar sesión?')) {
         onLogout?.();
       }
@@ -32,53 +26,39 @@ export function Header({ connected, onRefreshNeeded, onLogout }: Props) {
   };
 
   return (
-    <>
-      <View style={styles.header}>
-        <View style={styles.brandContainer}>
-          <Text style={styles.logo}>🐚</Text>
-          <View>
-            <Text style={styles.title}>Cabañas Guanaquero</Text>
-            <Text style={styles.subtitle}>Gestión Móvil de Reservas</Text>
-          </View>
-        </View>
-
-        <View style={styles.actions}>
-          {/* Indicador de conexión al servidor */}
-          <TouchableOpacity
-            style={[styles.serverChip, connected ? styles.serverOnline : styles.serverOffline]}
-            onPress={() => setModalVisible(true)}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.statusDot, connected ? styles.dotOnline : styles.dotOffline]} />
-            <Ionicons
-              name="server-outline"
-              size={14}
-              color={connected ? '#0c3d22' : '#7f1d1d'}
-            />
-          </TouchableOpacity>
-
-          {/* Botón logout */}
-          {onLogout && (
-            <TouchableOpacity
-              style={styles.logoutBtn}
-              onPress={handleLogout}
-              activeOpacity={0.7}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons name="log-out-outline" size={20} color="rgba(255,255,255,0.75)" />
-            </TouchableOpacity>
-          )}
+    <View style={styles.header}>
+      <View style={styles.brandContainer}>
+        <Text style={styles.logo}>🐚</Text>
+        <View>
+          <Text style={styles.title}>Cabañas Guanaquero</Text>
+          <Text style={styles.subtitle}>Gestión Móvil de Reservas</Text>
         </View>
       </View>
 
-      <ServerConfigModal
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
-        onSaved={() => {
-          if (onRefreshNeeded) onRefreshNeeded();
-        }}
-      />
-    </>
+      <View style={styles.actions}>
+        {/* Indicador de estado de conexión — solo visual */}
+        <View style={[styles.statusChip, connected ? styles.serverOnline : styles.serverOffline]}>
+          <View style={[styles.statusDot, connected ? styles.dotOnline : styles.dotOffline]} />
+          <Ionicons
+            name="server-outline"
+            size={14}
+            color={connected ? '#0c3d22' : '#7f1d1d'}
+          />
+        </View>
+
+        {/* Botón logout */}
+        {onLogout && (
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            onPress={handleLogout}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="log-out-outline" size={20} color="rgba(255,255,255,0.75)" />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -122,7 +102,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  serverChip: {
+  statusChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

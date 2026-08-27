@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { ApiService } from '../services/api';
-import { saveToken } from '../services/storage';
+import { saveToken, getServerUrl, DEFAULT_SERVER_URL } from '../services/storage';
+import { ServerConfigModal } from '../components/ServerConfigModal';
 
 interface Props {
   onLoginSuccess: () => void;
@@ -25,6 +26,13 @@ export function LoginScreen({ onLoginSuccess }: Props) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [serverModalVisible, setServerModalVisible] = useState(false);
+  const [currentServerUrl, setCurrentServerUrl] = useState(DEFAULT_SERVER_URL);
+
+  // Cargar la URL actual al montar para mostrarla en el pie
+  useEffect(() => {
+    getServerUrl().then(setCurrentServerUrl);
+  }, [serverModalVisible]); // se actualiza al cerrar el modal
 
   const handleLogin = async () => {
     if (!username.trim() || !password) {
@@ -49,6 +57,11 @@ export function LoginScreen({ onLoginSuccess }: Props) {
       setLoading(false);
     }
   };
+
+  // Trunca la URL para que no desborde en pantallas pequeñas
+  const displayUrl = currentServerUrl.length > 42
+    ? currentServerUrl.slice(0, 40) + '…'
+    : currentServerUrl;
 
   return (
     <KeyboardAvoidingView
@@ -122,7 +135,7 @@ export function LoginScreen({ onLoginSuccess }: Props) {
             </TouchableOpacity>
           </View>
 
-          {/* Botón */}
+          {/* Botón login */}
           <TouchableOpacity
             style={[styles.loginBtn, loading && styles.loginBtnDisabled]}
             onPress={handleLogin}
@@ -139,7 +152,25 @@ export function LoginScreen({ onLoginSuccess }: Props) {
             )}
           </TouchableOpacity>
         </View>
+
+        {/* Configurar servidor — fuera de la card, al pie */}
+        <TouchableOpacity
+          style={styles.serverBtn}
+          onPress={() => setServerModalVisible(true)}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="server-outline" size={15} color="rgba(255,255,255,0.55)" />
+          <Text style={styles.serverBtnText} numberOfLines={1}>{displayUrl}</Text>
+          <Ionicons name="pencil-outline" size={14} color="rgba(255,255,255,0.55)" />
+        </TouchableOpacity>
       </ScrollView>
+
+      {/* Modal de configuración de servidor */}
+      <ServerConfigModal
+        visible={serverModalVisible}
+        onClose={() => setServerModalVisible(false)}
+        onSaved={() => setServerModalVisible(false)}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -253,5 +284,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '900',
     color: THEME.colors.white,
+  },
+  serverBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: THEME.borderRadius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  serverBtnText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.55)',
+    textAlign: 'center',
   },
 });

@@ -11,10 +11,11 @@ interface Props {
   reservation: Reservation;
   onConfirm?: (reservation: Reservation) => void;
   onCancel?: (reservation: Reservation) => void;
+  onCancelReservation?: (reservation: Reservation) => void;
   onPress?: (reservation: Reservation) => void;
 }
 
-export function ReservationCard({ reservation, onConfirm, onCancel, onPress }: Props) {
+export function ReservationCard({ reservation, onConfirm, onCancel, onCancelReservation, onPress }: Props) {
   let nights = 1;
   let checkInFormatted = reservation.checkIn;
   let checkOutFormatted = reservation.checkOut;
@@ -133,6 +134,17 @@ export function ReservationCard({ reservation, onConfirm, onCancel, onPress }: P
             <Ionicons name="call" size={18} color={THEME.colors.primary} />
           </TouchableOpacity>
         </View>
+
+        {reservation.estado !== 'cancelada' && onCancelReservation && (
+          <TouchableOpacity
+            style={[styles.iconBtn, styles.iconBtnDanger]}
+            onPress={() => onCancelReservation(reservation)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+          </TouchableOpacity>
+        )}
+      </View>
 
         {isPending && (
           <View style={styles.decisionActions}>
@@ -302,6 +314,10 @@ const styles = StyleSheet.create({
     borderColor: THEME.colors.border,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  iconBtnDanger: {
+    backgroundColor: THEME.colors.dangerLight,
+    borderColor: '#fca5a5',
   },
   decisionActions: {
     flexDirection: 'row',

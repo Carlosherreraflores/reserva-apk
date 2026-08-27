@@ -27,7 +27,7 @@ type TabView = 'pendientes' | 'calendario' | 'reservas' | 'nueva';
 export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentTab, setCurrentTab] = useState<TabView>('pendientes');
+  const [currentTab, setCurrentTab] = useState<TabView>('calendario');
   const [cabins, setCabins] = useState<Cabin[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(false);
@@ -114,8 +114,8 @@ export default function App() {
         <StatusBar style="light" />
         <RNStatusBar backgroundColor={THEME.colors.primaryDark} barStyle="light-content" />
 
-        {/* Top App Header */}
-        <Header connected={connected} onRefreshNeeded={loadData} onLogout={handleLogout} />
+        {/* Top App Header — sin botón de servidor una vez autenticado */}
+        <Header connected={connected} onLogout={handleLogout} />
 
         {/* Active Screen View */}
         <View style={styles.mainContainer}>
@@ -159,6 +159,21 @@ export default function App() {
         {/* Bottom Tab Navigation */}
         <View style={styles.bottomNav}>
           <TouchableOpacity
+            style={[styles.tabBtn, currentTab === 'calendario' && styles.tabBtnActive]}
+            onPress={() => setCurrentTab('calendario')}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name={currentTab === 'calendario' ? 'calendar' : 'calendar-outline'}
+              size={22}
+              color={currentTab === 'calendario' ? THEME.colors.primary : THEME.colors.textMuted}
+            />
+            <Text style={[styles.tabLabel, currentTab === 'calendario' && styles.tabLabelActive]}>
+              Calendario
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={[styles.tabBtn, currentTab === 'pendientes' && styles.tabBtnActive]}
             onPress={() => setCurrentTab('pendientes')}
             activeOpacity={0.7}
@@ -177,33 +192,8 @@ export default function App() {
                 </View>
               )}
             </View>
-            <Text
-              style={[
-                styles.tabLabel,
-                currentTab === 'pendientes' && styles.tabLabelActive,
-              ]}
-            >
+            <Text style={[styles.tabLabel, currentTab === 'pendientes' && styles.tabLabelActive]}>
               Pendientes
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.tabBtn, currentTab === 'calendario' && styles.tabBtnActive]}
-            onPress={() => setCurrentTab('calendario')}
-            activeOpacity={0.7}
-          >
-            <Ionicons
-              name={currentTab === 'calendario' ? 'calendar' : 'calendar-outline'}
-              size={22}
-              color={currentTab === 'calendario' ? THEME.colors.primary : THEME.colors.textMuted}
-            />
-            <Text
-              style={[
-                styles.tabLabel,
-                currentTab === 'calendario' && styles.tabLabelActive,
-              ]}
-            >
-              Calendario
             </Text>
           </TouchableOpacity>
 
@@ -217,12 +207,7 @@ export default function App() {
               size={22}
               color={currentTab === 'reservas' ? THEME.colors.primary : THEME.colors.textMuted}
             />
-            <Text
-              style={[
-                styles.tabLabel,
-                currentTab === 'reservas' && styles.tabLabelActive,
-              ]}
-            >
+            <Text style={[styles.tabLabel, currentTab === 'reservas' && styles.tabLabelActive]}>
               Reservas
             </Text>
           </TouchableOpacity>
@@ -237,12 +222,7 @@ export default function App() {
               size={22}
               color={currentTab === 'nueva' ? THEME.colors.primary : THEME.colors.textMuted}
             />
-            <Text
-              style={[
-                styles.tabLabel,
-                currentTab === 'nueva' && styles.tabLabelActive,
-              ]}
-            >
+            <Text style={[styles.tabLabel, currentTab === 'nueva' && styles.tabLabelActive]}>
               Nueva
             </Text>
           </TouchableOpacity>
