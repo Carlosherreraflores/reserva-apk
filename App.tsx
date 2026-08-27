@@ -81,7 +81,7 @@ export default function App() {
   useEffect(() => {
     if (!isLoggedIn) return;
     loadData();
-    const interval = setInterval(loadData, 30000);
+    const interval = setInterval(loadData, 300000);//determina la periodicidad con que consulta la api 5min.
     return () => clearInterval(interval);
   }, [isLoggedIn, loadData]);
 
