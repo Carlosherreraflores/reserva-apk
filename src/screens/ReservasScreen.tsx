@@ -33,7 +33,7 @@ export function ReservasScreen({
   onRefresh,
   onSelectReservation,
 }: Props) {
-  const [filter, setFilter] = useState<FilterType>('todas');
+  const [filter, setFilter] = useState<FilterType>('confirmada');
   const [search, setSearch] = useState('');
   const [cancelling, setCancelling] = useState<string | null>(null);
 
@@ -106,7 +106,7 @@ export function ReservasScreen({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterScroll}
         >
-          {(['todas', 'confirmada', 'pendiente', 'cancelada'] as FilterType[]).map((f) => {
+          {(['confirmada', 'pendiente', 'cancelada', 'todas'] as FilterType[]).map((f) => {
             const isActive = filter === f;
             let label = 'Todas';
             if (f === 'confirmada') label = 'Confirmadas';

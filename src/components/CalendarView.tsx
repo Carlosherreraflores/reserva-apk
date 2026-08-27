@@ -177,6 +177,7 @@ export function CalendarView({ reservations, cabins }: Props) {
                 styles.dayCell,
                 !isCurrMonth && styles.dayCellOutside,
                 isCurrentDay && styles.dayCellToday,
+                hasBookings && !isCurrentDay && styles.dayCellBooked,
               ]}
               onPress={() => handleDayPress(day)}
               activeOpacity={0.7}
@@ -226,8 +227,8 @@ export function CalendarView({ reservations, cabins }: Props) {
       {/* Legend */}
       <View style={styles.legendContainer}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDot, { backgroundColor: THEME.colors.primary }]} />
-          <Text style={styles.legendText}>Confirmada</Text>
+          <View style={[styles.legendDot, { backgroundColor: '#38bdf8' }]} />
+          <Text style={styles.legendText}>Con reserva</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: '#eab308' }]} />
@@ -371,6 +372,11 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.primaryLight,
     borderColor: THEME.colors.primary,
     borderWidth: 1.5,
+  },
+  dayCellBooked: {
+    backgroundColor: '#e0f2fe',
+    borderColor: '#38bdf8',
+    borderWidth: 1,
   },
   dayNum: {
     fontSize: 13,

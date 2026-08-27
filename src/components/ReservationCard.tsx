@@ -135,17 +135,6 @@ export function ReservationCard({ reservation, onConfirm, onCancel, onCancelRese
           </TouchableOpacity>
         </View>
 
-        {reservation.estado !== 'cancelada' && onCancelReservation && (
-          <TouchableOpacity
-            style={[styles.iconBtn, styles.iconBtnDanger]}
-            onPress={() => onCancelReservation(reservation)}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
-          </TouchableOpacity>
-        )}
-      </View>
-
         {isPending && (
           <View style={styles.decisionActions}>
             {onCancel && (
@@ -170,6 +159,16 @@ export function ReservationCard({ reservation, onConfirm, onCancel, onCancelRese
               </TouchableOpacity>
             )}
           </View>
+        )}
+
+        {reservation.estado !== 'cancelada' && onCancelReservation && (
+          <TouchableOpacity
+            style={[styles.iconBtn, styles.iconBtnDanger]}
+            onPress={() => onCancelReservation(reservation)}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="trash-outline" size={18} color={THEME.colors.danger} />
+          </TouchableOpacity>
         )}
       </View>
     </TouchableOpacity>
