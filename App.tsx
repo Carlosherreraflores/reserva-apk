@@ -14,7 +14,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Cabin, Reservation } from './src/types';
 import { THEME } from './src/constants/theme';
 import { ApiService } from './src/services/api';
+import { getToken, clearToken } from './src/services/storage';
 import { Header } from './src/components/Header';
+import { LoginScreen } from './src/screens/LoginScreen';
 import { PendientesScreen } from './src/screens/PendientesScreen';
 import { CalendarioScreen } from './src/screens/CalendarioScreen';
 import { ReservasScreen } from './src/screens/ReservasScreen';
@@ -23,6 +25,8 @@ import { NuevaReservaScreen } from './src/screens/NuevaReservaScreen';
 type TabView = 'pendientes' | 'calendario' | 'reservas' | 'nueva';
 
 export default function App() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentTab, setCurrentTab] = useState<TabView>('pendientes');
   const [cabins, setCabins] = useState<Cabin[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -52,7 +56,12 @@ export default function App() {
       if (resData.status === 'fulfilled') {
         setReservations(resData.value);
       }
-    } catch (e) {
+    } catch (e: any) {
+      // If token expired mid-session, force logout
+      if (e?.message === 'UNAUTHORIZED') {
+        await clearToken();
+        setIsLoggedIn(false);
+      }
       console.warn('Error loading data', e);
       setConnected(false);
     } finally {
@@ -60,14 +69,44 @@ export default function App() {
     }
   }, []);
 
+  // Check for stored token on mount — only start loading after auth is confirmed
   useEffect(() => {
+    getToken().then((token) => {
+      setIsLoggedIn(!!token);
+      setAuthChecked(true);
+    });
+  }, []);
+
+  // Load data + periodic refresh only when logged in
+  useEffect(() => {
+    if (!isLoggedIn) return;
     loadData();
-    // Periodic refresh every 30 seconds for new incoming bot bookings
     const interval = setInterval(loadData, 30000);
     return () => clearInterval(interval);
-  }, [loadData]);
+  }, [isLoggedIn, loadData]);
+
+  const handleLogout = useCallback(async () => {
+    await clearToken();
+    setIsLoggedIn(false);
+    setCabins([]);
+    setReservations([]);
+    setConnected(false);
+  }, []);
 
   const pendingCount = reservations.filter((r) => r.estado === 'pendiente').length;
+
+  // Waiting for the token check before rendering anything
+  if (!authChecked) return null;
+
+  // Show login screen if not authenticated
+  if (!isLoggedIn) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <LoginScreen onLoginSuccess={() => setIsLoggedIn(true)} />
+      </SafeAreaProvider>
+    );
+  }
 
   return (
     <SafeAreaProvider>
@@ -76,7 +115,7 @@ export default function App() {
         <RNStatusBar backgroundColor={THEME.colors.primaryDark} barStyle="light-content" />
 
         {/* Top App Header */}
-        <Header connected={connected} onRefreshNeeded={loadData} />
+        <Header connected={connected} onRefreshNeeded={loadData} onLogout={handleLogout} />
 
         {/* Active Screen View */}
         <View style={styles.mainContainer}>

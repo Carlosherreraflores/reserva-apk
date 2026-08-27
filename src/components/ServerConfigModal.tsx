@@ -73,7 +73,7 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
           </View>
 
           <Text style={styles.description}>
-            Ingresa la URL base del backend. Por defecto usa el servidor en Netlify:
+            Ingresa la URL base del backend (debe terminar en /api):
           </Text>
 
           <TextInput
@@ -83,7 +83,7 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
               setUrl(text);
               setTestResult(null);
             }}
-            placeholder="https://cabanasguanaquero.netlify.app/api"
+            placeholder="https://molecule-wiring-thermal.ngrok-free.dev/api"
             placeholderTextColor={THEME.colors.textMuted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -93,9 +93,9 @@ export function ServerConfigModal({ visible, onClose, onSaved }: Props) {
           <View style={styles.presetContainer}>
             <TouchableOpacity
               style={styles.presetBtn}
-              onPress={() => setUrl('https://cabanasguanaquero.netlify.app/api')}
+              onPress={() => setUrl('https://molecule-wiring-thermal.ngrok-free.dev/api')}
             >
-              <Text style={styles.presetText}>Netlify (producción)</Text>
+              <Text style={styles.presetText}>ngrok (producción)</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.presetBtn}

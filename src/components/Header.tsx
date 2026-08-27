@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { THEME } from '../constants/theme';
 import { ServerConfigModal } from './ServerConfigModal';
@@ -7,10 +7,26 @@ import { ServerConfigModal } from './ServerConfigModal';
 interface Props {
   connected: boolean;
   onRefreshNeeded?: () => void;
+  onLogout?: () => void;
 }
 
-export function Header({ connected, onRefreshNeeded }: Props) {
+export function Header({ connected, onRefreshNeeded, onLogout }: Props) {
   const [modalVisible, setModalVisible] = useState(false);
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Cerrar sesión',
+      '¿Estás seguro que deseas salir?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Salir',
+          style: 'destructive',
+          onPress: () => onLogout?.(),
+        },
+      ]
+    );
+  };
 
   return (
     <>
@@ -23,18 +39,33 @@ export function Header({ connected, onRefreshNeeded }: Props) {
           </View>
         </View>
 
-        <TouchableOpacity
-          style={[styles.serverChip, connected ? styles.serverOnline : styles.serverOffline]}
-          onPress={() => setModalVisible(true)}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.statusDot, connected ? styles.dotOnline : styles.dotOffline]} />
-          <Ionicons
-            name="server-outline"
-            size={14}
-            color={connected ? '#0c3d22' : '#7f1d1d'}
-          />
-        </TouchableOpacity>
+        <View style={styles.actions}>
+          {/* Indicador de conexión al servidor */}
+          <TouchableOpacity
+            style={[styles.serverChip, connected ? styles.serverOnline : styles.serverOffline]}
+            onPress={() => setModalVisible(true)}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.statusDot, connected ? styles.dotOnline : styles.dotOffline]} />
+            <Ionicons
+              name="server-outline"
+              size={14}
+              color={connected ? '#0c3d22' : '#7f1d1d'}
+            />
+          </TouchableOpacity>
+
+          {/* Botón logout */}
+          {onLogout && (
+            <TouchableOpacity
+              style={styles.logoutBtn}
+              onPress={handleLogout}
+              activeOpacity={0.7}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="log-out-outline" size={20} color="rgba(255,255,255,0.75)" />
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       <ServerConfigModal
@@ -83,6 +114,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textTransform: 'uppercase',
   },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   serverChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -108,5 +144,7 @@ const styles = StyleSheet.create({
   dotOffline: {
     backgroundColor: '#dc2626',
   },
+  logoutBtn: {
+    padding: 4,
+  },
 });
-

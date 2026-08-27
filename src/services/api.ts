@@ -1,5 +1,5 @@
 import { Cabin, Reservation, NotificationItem, ReservationStatus } from '../types';
-import { getServerUrl } from './storage';
+import { getServerUrl, getToken, clearToken } from './storage';
 
 async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 8000): Promise<Response> {
   const controller = new AbortController();
@@ -18,6 +18,7 @@ async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutM
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const baseUrl = await getServerUrl();
+  const token = await getToken();
   const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
 
   const res = await fetchWithTimeout(url, {
@@ -25,9 +26,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       'Content-Type': 'application/json',
       Accept: 'application/json',
       'ngrok-skip-browser-warning': 'true',
+      ...(token && { Authorization: `Bearer ${token}` }),
     },
     ...options,
   });
+
+  if (res.status === 401) {
+    await clearToken();
+    throw new Error('UNAUTHORIZED');
+  }
 
   if (!res.ok) {
     let errorMsg = `Error HTTP ${res.status}`;
@@ -44,6 +51,27 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const ApiService = {
+  async login(username: string, password: string): Promise<{ token: string; expiresIn: string }> {
+    const baseUrl = await getServerUrl();
+    const url = `${baseUrl}/auth/login`;
+
+    const res = await fetchWithTimeout(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'ngrok-skip-browser-warning': 'true',
+      },
+      body: JSON.stringify({ username, password }),
+    }, 8000);
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({})) as { error?: string };
+      throw new Error(body.error || `Error ${res.status}`);
+    }
+    return res.json();
+  },
+
   async testConnection(customUrl?: string): Promise<{ ok: boolean; message?: string }> {
     try {
       let baseUrl = customUrl || (await getServerUrl());
